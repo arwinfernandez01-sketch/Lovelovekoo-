@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg-glow glow-two"></div>
+  <div class="hearts" aria-hidden="true">
+    <span>❤</span>
+    <span>💖</span>
+    <span>✨</span>
+  </div>
+  <div class="sparkles" aria-hidden="true"></div>
+
+  <main class="container">
+    <section class="card landing-card">
+      <h1 class="landing-title">Happy Birthday Love ko!</h1>
+      <p class="landing-sub">For My sweetest girl — click a box to open the memories</p>
+
+      <div class="box-grid">
+        <a class="nav-box" href="gala.html">Our Gala</a>
+        <a class="nav-box" href="yanapics.html">Your Pictures</a>
+        <a class="nav-box" href="picture2gether.html">Our Pictures Together</a>
+      </div>
+
+      <p class="landing-note">Tip: click a box to go to a dedicated page with photos, messages, and songs.</p>
+    </section>
+  </main>
+
+  <script>
+    // No heavy JS on landing; simple progressive enhancement could be added here later.
+  </script>
+  <script>
+    // generate many floating hearts for a richer background
+    (function(){
+      const container = document.querySelector('.hearts');
+      if(!container) return;
+      container.innerHTML = '';
+      const emojis = ['❤','💖','✨','💛'];
+      const count = 22;
+      for(let i=0;i<count;i++){
+        const s = document.createElement('span');
+        const e = emojis[Math.floor(Math.random()*emojis.length)];
+        s.textContent = e;
+        const left = Math.random()*110 - 5; // allow slight overflow
+        s.style.left = left + '%';
+        s.style.top = (-10 - Math.random()*40) + '%';
+        s.style.setProperty('--dur', (6 + Math.random()*8).toFixed(2) + 's');
+        s.style.setProperty('--delay', (-Math.random()*8).toFixed(2) + 's');
+        s.style.fontSize = (12 + Math.random()*28) + 'px';
+        s.style.opacity = (0.6 + Math.random()*0.45).toFixed(2);
+        s.style.transform = 'rotate(' + (Math.random()*40-20) + 'deg)';
+        container.appendChild(s);
+      }
+    })();
+    // make hearts interactive on touch/click for phones
+    (function(){
+      const container = document.querySelector('.hearts');
+      if(!container) return;
+
+      function createSparkle(x,y){
+        const d = document.createElement('div');
+        d.className = 'touch-sparkle';
+        d.style.left = (x - 12) + 'px';
+        d.style.top = (y - 12) + 'px';
+        document.body.appendChild(d);
+        setTimeout(()=> d.remove(), 900);
+      }
+
+      // tap background to spawn sparkles
+      ['touchstart','click'].forEach(evt => {
+        document.addEventListener(evt, function(e){
+          // ignore taps on links / controls
+          const tag = e.target.tagName.toLowerCase();
+          if(tag === 'a' || tag === 'button' || e.target.closest('.nav-box')) return;
+          const touch = e.touches && e.touches[0] ? e.touches[0] : e;
+          createSparkle(touch.clientX, touch.clientY);
+        }, {passive:true});
+      });
+
+      // make each heart respond to touch/click
+      container.addEventListener('click', function(e){
+        const span = e.target.closest('span');
+        if(!span) return;
+        span.classList.add('popped');
+        setTimeout(()=> span.classList.remove('popped'), 700);
+      });
+      container.addEventListener('touchstart', function(e){
+        const span = e.target.closest('span');
+        if(span){
+          span.classList.add('popped');
+          setTimeout(()=> span.classList.remove('popped'), 700);
+        }
+      }, {passive:true});
+    })();
+  </script>
+</body>
+</html>

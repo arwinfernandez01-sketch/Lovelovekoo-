@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gala — Memories</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card no-box">
+      <h1>Gala</h1>
+      <p class="message">Our happy gala days — I’m so happy we get to make memories like this together.</p>
+
+      <div class="slideshow" id="slideshow">
+        <button class="slide-btn prev" id="prevBtn">‹</button>
+        <img id="slideImage" src="gala1.jpg" alt="gala image" />
+        <button class="slide-btn next" id="nextBtn">›</button>
+        <div class="slide-caption" id="slideCaption">Our happy gala days</div>
+        <button id="tapPlay" class="tap-play">Tap to play</button>
+      </div>
+
+      <audio id="pageAudio" class="page-audio" src="next_to_you_instrumental.mp3" controls></audio>
+
+      <p style="margin-top:14px;"><a href="index.html" class="nav-box" style="min-width:120px; background:rgba(255,255,255,0.08); color:#fff;">Back</a></p>
+    </section>
+  </main>
+
+  <script>
+    const slides = [
+      'gala1.jpg', 'gala2.jpg', 'gala3.jpg', 'gala4.jpg',
+      'gala5.jpg', 'gala6.jpg', 'gala7.jpg', 'gala8.jpg',
+      'gala9.jpg', 'gala10.jpg'
+    ];
+    const messages = [
+      'Favorite nights with you',
+      'Walking under the lights',
+      'Laughing till our stomachs hurt',
+      'Holding hands and sharing fries',
+      'That warm, sweet evening',
+      'Your smile made the night',
+      'We danced under the stars',
+      'Bright lights and brighter you',
+      'Little moments, big memories',
+      'I keep these nights close to my heart'
+    ];
+    let idx = 0;
+    const img = document.getElementById('slideImage');
+    const cap = document.getElementById('slideCaption');
+    const audio = document.getElementById('pageAudio');
+
+    function show(i){
+      idx = (i + slides.length) % slides.length;
+      img.src = slides[idx];
+      cap.textContent = messages[idx] || '';
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', ()=>{ show(idx-1); });
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ show(idx+1); });
+
+    // auto-advance every 4s
+    let timer = setInterval(()=>{ show(idx+1); }, 4000);
+    // pause auto on interaction
+    [document.getElementById('prevBtn'), document.getElementById('nextBtn'), img].forEach(el=>{
+      el.addEventListener('click', ()=>{ clearInterval(timer); });
+    });
+
+    // try to autoplay audio on load
+    window.addEventListener('load', ()=>{ audio.play().catch(()=>{}); });
+
+    // Mobile-friendly tap-to-play overlay
+    const tap = document.getElementById('tapPlay');
+    tap.addEventListener('click', ()=>{
+      audio.play().catch(()=>{});
+      tap.style.display='none';
+    });
+
+    // Add touch/swipe and tap interactions for mobile
+    (function addTouch(){
+      const box = document.getElementById('slideshow');
+      let startX=0, startY=0, moved=false;
+      box.addEventListener('touchstart', e=>{
+        const t = e.touches[0]; startX=t.clientX; startY=t.clientY; moved=false;
+      }, {passive:true});
+      box.addEventListener('touchmove', e=>{ moved=true; }, {passive:true});
+      box.addEventListener('touchend', e=>{
+        if(!moved){ // tap
+          // toggle caption visibility
+          cap.style.display = (cap.style.display === 'none') ? 'block' : 'none';
+          return;
+        }
+        const t = e.changedTouches[0];
+        const dx = t.clientX - startX;
+        if(Math.abs(dx) > 40){
+          if(dx < 0) show(idx+1); else show(idx-1);
+        }
+      }, {passive:true});
+      // allow image tap to advance as well
+      img.addEventListener('click', ()=>{ show(idx+1); });
+    })();
+  </script>
+</body>
+</html>

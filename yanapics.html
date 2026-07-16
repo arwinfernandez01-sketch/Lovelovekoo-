@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yana Pics</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <section class="card no-box">
+      <h1>Yana pics</h1>
+      <p class="message">Some of my favorite photos of you — every picture reminds me of how special you are.</p>
+
+      <div class="slideshow" id="slideshow">
+        <button class="slide-btn prev" id="prevBtn">‹</button>
+        <img id="slideImage" src="yanapic1.jpg" alt="yana image" />
+        <button class="slide-btn next" id="nextBtn">›</button>
+        <div class="slide-caption" id="slideCaption">Your smile brightens my day</div>
+        <button id="tapPlay" class="tap-play">Tap to play</button>
+      </div>
+
+      <audio id="pageAudio" class="page-audio" src="nahap_kita_amiel_sol.mp3" controls></audio>
+
+      <p style="margin-top:14px;"><a href="index.html" class="nav-box" style="min-width:120px; background:rgba(255,255,255,0.08); color:#fff;">Back</a></p>
+    </section>
+  </main>
+
+  <script>
+    const slides = [
+      'yanapic1.jpg','yanapic2.jpg','yanapic3.jpg','yanapic4.jpg',
+      'yanapic5.jpg','yanapic6.jpg','yanapic7.jpg'
+    ];
+    const messages = [
+      'Your smile brightens my day',
+      'I love the way you look at the little things',
+      'Sunlight and your laughter',
+      'Quiet moments with you',
+      'Golden memories',
+      'Sweet and simple',
+      'My favorite person'
+    ];
+    let idx = 0;
+    const img = document.getElementById('slideImage');
+    const cap = document.getElementById('slideCaption');
+    const audio = document.getElementById('pageAudio');
+
+    function show(i){
+      idx = (i + slides.length) % slides.length;
+      img.src = slides[idx];
+      cap.textContent = messages[idx] || '';
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', ()=>{ show(idx-1); });
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ show(idx+1); });
+    let timer = setInterval(()=>{ show(idx+1); }, 4500);
+    [document.getElementById('prevBtn'), document.getElementById('nextBtn'), img].forEach(el=>{ el.addEventListener('click', ()=>{ clearInterval(timer); }); });
+    window.addEventListener('load', ()=>{ audio.play().catch(()=>{}); });
+
+    const tap = document.getElementById('tapPlay');
+    tap.addEventListener('click', ()=>{
+      audio.play().catch(()=>{});
+      tap.style.display='none';
+    });
+
+    (function addTouch(){
+      const box = document.getElementById('slideshow');
+      let startX=0, moved=false;
+      box.addEventListener('touchstart', e=>{ const t=e.touches[0]; startX=t.clientX; moved=false; }, {passive:true});
+      box.addEventListener('touchmove', e=>{ moved=true; }, {passive:true});
+      box.addEventListener('touchend', e=>{ if(!moved){ cap.style.display = (cap.style.display === 'none') ? 'block' : 'none'; return; } const t=e.changedTouches[0]; const dx=t.clientX-startX; if(Math.abs(dx)>40){ if(dx<0) show(idx+1); else show(idx-1); } }, {passive:true});
+      img.addEventListener('click', ()=>{ show(idx+1); });
+    })();
+  </script>
+</body>
+</html>
